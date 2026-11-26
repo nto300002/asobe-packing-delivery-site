@@ -1,0 +1,1 @@
+ALTER TABLE `deliveries` ADD `is_historical` integer DEFAULT false NOT NULL;

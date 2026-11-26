@@ -1,0 +1,2 @@
+CREATE INDEX `idx_deliveries_delivery_date` ON `deliveries` (`delivery_date`);--> statement-breakpoint
+CREATE UNIQUE INDEX `idx_delivery_lines_delivery_number` ON `delivery_lines` (`delivery_id`,`number`);

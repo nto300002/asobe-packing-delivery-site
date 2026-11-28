@@ -10,7 +10,7 @@ const businessColumns = {
   deliveries: ['id', 'delivery_date', 'created_at', 'is_historical'],
   delivery_lines: ['id', 'delivery_id', 'number', 'quantity'],
 } as const;
-const excludedTables = ['app_sessions', 'staff_accounts', 'staff_candidates', 'audit_logs'] as const;
+const excludedTables = ['app_sessions', 'audit_logs', 'oauth_states', 'staff_accounts', 'staff_candidates', 'staff_identities'] as const;
 const allTables = [...Object.keys(businessColumns), ...excludedTables].sort();
 type Row = Record<string, unknown>;
 
@@ -87,7 +87,7 @@ async function createArchive(staff: Staff) {
   const manifest = {
     formatVersion: 1,
     exportId: crypto.randomUUID(),
-    siteUrl: 'https://funnou-nouhin-kanri.hherocl278.chatgpt.site',
+    siteUrl: env.APP_ORIGIN?.trim() || 'https://funnou-nouhin-kanri.hherocl278.chatgpt.site',
     generatedAt: timestamp,
     policyVersion: 1,
     snapshotMethod: 'single D1 batch transaction',

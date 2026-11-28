@@ -13,7 +13,7 @@ export async function getSiteIdentity(): Promise<SiteIdentity | null> {
 
 export async function requireStaff(minimum: Role): Promise<{ staff?: Staff; response?: Response }> {
   const identity = await getSiteIdentity();
-  if (!identity) return { response: Response.json({ error: "ChatGPT アカウントでサインインしてください" }, { status: 401 }) };
+  if (!identity) return { response: Response.json({ error: "Google アカウントでログインしてください" }, { status: 401 }) };
   const db = env.DB;
   if (!db) throw new Error("D1 binding DB unavailable");
   await db.prepare(`INSERT INTO staff_candidates (access_sub, email, last_seen_at)

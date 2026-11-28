@@ -35,11 +35,17 @@ async function PATCHHandler(request: Request) {
   const candidate = await db.prepare("SELECT email FROM staff_candidates WHERE access_sub = ?")
     .bind(input.accessSub).first<{ email: string }>();
   if (!candidate) return Response.json({ error: "アカウントが見つかりません" }, { status: 404 });
-  await db.batch([db.prepare(`INSERT INTO staff_accounts (access_sub, email, role, active, updated_at)
-    VALUES (?, ?, ?, ?, ?) ON CONFLICT(access_sub) DO UPDATE SET
-    email = excluded.email, role = excluded.role, active = excluded.active, updated_at = excluded.updated_at`)
-    .bind(input.accessSub, candidate.email, input.role, input.active ? 1 : 0, new Date().toISOString()),
-    auditStatement(db, auth.staff!.sub, 'packing.staff.update', `account:${input.accessSub}:${input.role}:${input.active ? 'active' : 'inactive'}`)]);
+  const statements = [
+    db.prepare(`INSERT INTO staff_accounts (access_sub, email, role, active, updated_at)
+      VALUES (?, ?, ?, ?, ?) ON CONFLICT(access_sub) DO UPDATE SET
+      email = excluded.email, role = excluded.role, active = excluded.active, updated_at = excluded.updated_at`)
+      .bind(input.accessSub, candidate.email, input.role, input.active ? 1 : 0, new Date().toISOString()),
+    auditStatement(db, auth.staff!.sub, 'packing.staff.update', `account:${input.accessSub}:${input.role}:${input.active ? 'active' : 'inactive'}`),
+  ];
+  if (!input.active) {
+    statements.push(db.prepare("DELETE FROM app_sessions WHERE user_id = ?").bind(input.accessSub));
+  }
+  await db.batch(statements);
   return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
 }
 
